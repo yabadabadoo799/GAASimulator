@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAA Match Engine</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #006633;
+            text-align: center;
+        }
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .header-title h1 {
+            text-align: left;
+            margin: 0;
+        }
+        .header-title p {
+            margin: 5px 0 0 0;
+            color: #666;
+        }
+        .discord-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #5865F2;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        .discord-btn:hover {
+            background-color: #4752C4;
+            transform: translateY(-1px);
+        }
+        .discord-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #006633;
+            color: white;
+            font-weight: bold;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #004d26;
+        }
+        .btn-delete {
+            background-color: #cc0000;
+            color: white;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            width: auto;
+            display: inline-block;
+            margin-left: 10px;
+            margin-bottom: 0;
+        }
+        .btn-delete:hover {
+            background-color: #990000;
+        }
+        .team-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .team-list {
+            max-height: 250px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .match-engine {
+            background: #111;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 5px;
+            height: 280px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            background: #eee;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .score-box {
+            text-align: center;
+        }
+        .final-score {
+            font-size: 1.5rem;
+            color: #006633;
+        }
+        .checkbox-label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+            cursor: pointer;
+        }
+        .flex-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-container">
+        <div class="header-title">
+            <h1>🏑 GAA Match Engine</h1>
+            <p>Professional fixture management and match simulation system.</p>
+        </div>
+        <div>
+            <a href="https://discord.gg/YZAUeTd5jg" target="_blank" rel="noopener noreferrer" class="discord-btn">
+                <svg viewBox="0 0 127.14 96.36">
+                    <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22c2.82-28.51-6.28-52.28-18.9-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.92,53.87,53,48.8,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.2,45.92,96.07,53,91,65.69,84.69,65.69Z"/>
+                </svg>
+                Join Discord
+            </a>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="grid">
+        <div class="card" style="margin-bottom: 0;">
+            <h3>Create Team</h3>
+            <label for="teamName">Team Name:</label>
+            <input type="text" id="teamName" placeholder="e.g., Kilkenny or Cork">
+
+            <label for="teamType">Type:</label>
+            <select id="teamType">
+                <option value="Club">Club</option>
+                <option value="County">County</option>
+            </select>
+
+            <label for="teamRating">Overall Rating (1 - 99):</label>
+            <input type="number" id="teamRating" min="1" max="99" value="75">
+
+            <button onclick="createTeam()">Add Team</button>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+            <h3>Registered Teams</h3>
+            <div id="teamList" class="team-list"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Tournament Manager</h3>
+        <div class="grid" style="margin-bottom: 0;">
+            <div>
+                <label for="tourneyName">Tournament Name:</label>
+                <input type="text" id="tourneyName" placeholder="e.g., Munster Championship">
+
+                <label for="tourneyType">Format:</label>
+                <select id="tourneyType">
+                    <option value="Round Robin">Round Robin</option>
+                    <option value="Knockout Bracket">Knockout Bracket</option>
+                </select>
+
+                <div class="flex-buttons">
+                    <button onclick="saveTournament()">Save Tournament</button>
+                    <button onclick="loadTournaments()" style="background-color: #555;">Load Saved</button>
+                </div>
+            </div>
+            <div>
+                <label>Select Teams to Include:</label>
+                <div id="tourneyTeamSelect" class="team-list" style="height: 140px;">
+                    </div>
+            </div>
+        </div>
+
+        <div id="savedTournamentsContainer" class="team-list" style="display: none; margin-top: 15px; border-color: #006633;">
+            </div>
+    </div>
+
+    <div class="card">
+        <h3>Setup Match</h3>
+        <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: center; margin-bottom: 0;">
+            <div>
+                <label for="homeTeamSelect">Home Team:</label>
+                <select id="homeTeamSelect"><option value="">-- Select --</option></select>
+            </div>
+            <div style="text-align: center; font-size: 1.5rem; font-weight: bold; padding-top: 25px;">VS</div>
+            <div>
+                <label for="awayTeamSelect">Away Team:</label>
+                <select id="awayTeamSelect"><option value="">-- Select --</option></select>
+            </div>
+        </div>
+        <button style="background-color: #d4af37; color: black; margin-top: 15px;" onclick="startMatch()">Start Match</button>
+    </div>
+
+    <div id="matchSection" style="display:none; margin-top: 20px;">
+        <h3>Match Status</h3>
+        <div class="scoreboard">
+            <div class="score-box">
+                <div id="sbHomeName">Home</div>
+                <div id="sbHomeScore" class="final-score">0-00 (0)</div>
+            </div>
+            <div class="score-box" style="align-self: center;">
+                <div id="matchTime">Time: 0'</div>
+            </div>
+            <div class="score-box">
+                <div id="sbAwayName">Away</div>
+                <div id="sbAwayScore" class="final-score">0-00 (0)</div>
+            </div>
+        </div>
+
+        <div id="matchLog" class="match-engine"></div>
+    </div>
+</div>
+
+<script>
+    const DEFAULT_TEAMS = [
+        { name: "Ballygunner", type: "Club", rating: 95 },
+        { name: "Abbeyside", type: "Club", rating: 73 },
+        { name: "Ballygunner B", type: "Club", rating: 68 },
+        { name: "Clonea", type: "Club", rating: 62 },
+        { name: "De La Salle", type: "Club", rating: 78 },
+        { name: "Dungarvan", type: "Club", rating: 70 },
+        { name: "Ferrybank", type: "Club", rating: 60 },
+        { name: "Fourmilewater", type: "Club", rating: 71 },
+        { name: "Lismore", type: "Club", rating: 65 },
+        { name: "Mount Sion", type: "Club", rating: 76 },
+        { name: "Passage", type: "Club", rating: 66 },
+        { name: "Roanmore", type: "Club", rating: 74 }
+    ];
+
+    let teams = [];
+
+    function saveTeams() {
+        try {
+            localStorage.setItem('gaa_teams', JSON.stringify(teams));
+        } catch (e) {
+            console.error('Error saving teams to browser storage:', e);
+        }
+    }
+
+    function loadTeams() {
+        try {
+            const saved = localStorage.getItem('gaa_teams');
+            if (saved !== null) {
+                teams = JSON.parse(saved);
+            } else {
+                teams = JSON.parse(JSON.stringify(DEFAULT_TEAMS));
+                saveTeams();
+            }
+        } catch (e) {
+            teams = JSON.parse(JSON.stringify(DEFAULT_TEAMS));
+        }
+    }
+
+    function resetDefaultTeams() {
+        teams = JSON.parse(JSON.stringify(DEFAULT_TEAMS));
+        saveTeams();
+        updateTeamDisplays();
+    }
+
+    window.onload = function() {
+        loadTeams();
+        updateTeamDisplays();
+    };
+
+    function createTeam() {
+        const name = document.getElementById('teamName').value.trim();
+        const type = document.getElementById('teamType').value;
+        const rating = parseInt(document.getElementById('teamRating').value);
+
+        if (!name) {
+            alert("Please enter a team name.");
+            return;
+        }
+        if (isNaN(rating) || rating < 1 || rating > 99) {
+            alert("Rating must be between 1 and 99.");
+            return;
+        }
+
+        teams.push({ name, type, rating });
+        saveTeams();
+        document.getElementById('teamName').value = '';
+        updateTeamDisplays();
+    }
+
+    function deleteTeam(index) {
+        teams.splice(index, 1);
+        saveTeams();
+        updateTeamDisplays();
+    }
+
+    function updateTeamDisplays() {
+        const listDiv = document.getElementById('teamList');
+        const homeSelect = document.getElementById('homeTeamSelect');
+        const awaySelect = document.getElementById('awayTeamSelect');
+        const tourneySelect = document.getElementById('tourneyTeamSelect');
+
+        listDiv.innerHTML = '';
+        tourneySelect.innerHTML = '';
+        homeSelect.innerHTML = '<option value="">-- Select --</option>';
+        awaySelect.innerHTML = '<option value="">-- Select --</option>';
+
+        if(teams.length === 0) {
+            listDiv.innerHTML = '<p style="color:#999; text-align:center;">No teams created yet.</p>';
+            return;
+        }
+
+        teams.forEach((team, index) => {
+            // Update Main Team List
+            const item = document.createElement('div');
+            item.className = 'team-item';
+            item.innerHTML = `
+                <span><strong>${team.name}</strong> (${team.type}) — Rtg: <span style="color:#006633">${team.rating}</span></span>
+                <button class="btn-delete" onclick="deleteTeam(${index})">Delete</button>
+            `;
+            listDiv.appendChild(item);
+
+            // Update Match Dropdowns
+            const optHome = document.createElement('option');
+            optHome.value = index;
+            optHome.textContent = `${team.name} (${team.rating})`;
+            homeSelect.appendChild(optHome);
+
+            const optAway = document.createElement('option');
+            optAway.value = index;
+            optAway.textContent = `${team.name} (${team.rating})`;
+            awaySelect.appendChild(optAway);
+
+            // Update Tournament Checkboxes
+            tourneySelect.innerHTML += `
+                <label class="checkbox-label">
+                    <input type="checkbox" value="${index}" class="tourney-cb">
+                    ${team.name} (${team.rating})
+                </label>`;
+        });
+    }
+
+    // --- TOURNAMENT LOGIC ---
+
+    function saveTournament() {
+        const name = document.getElementById('tourneyName').value.trim();
+        const type = document.getElementById('tourneyType').value;
+        const checkboxes = document.querySelectorAll('.tourney-cb:checked');
+
+        if (!name) return alert("Please enter a name for the tournament.");
+        if (checkboxes.length < 2) return alert("Please select at least 2 teams for the tournament.");
+
+        const selectedTeams = Array.from(checkboxes).map(cb => teams[cb.value]);
+        const newTourney = { name, type, teams: selectedTeams };
+
+        let existingTourneys = JSON.parse(localStorage.getItem('gaa_tourneys') || '[]');
+        existingTourneys.push(newTourney);
+        localStorage.setItem('gaa_tourneys', JSON.stringify(existingTourneys));
+
+        alert(`${type} "${name}" saved successfully!`);
+        document.getElementById('tourneyName').value = '';
+        checkboxes.forEach(cb => cb.checked = false);
+    }
+
+    function loadTournaments() {
+        const container = document.getElementById('savedTournamentsContainer');
+        container.style.display = 'block';
+        let existingTourneys = JSON.parse(localStorage.getItem('gaa_tourneys') || '[]');
+
+        if (existingTourneys.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#666;">No saved tournaments found.</p>';
+            return;
+        }
+
+        container.innerHTML = '<h4 style="margin-top:0; color:#006633;">Your Saved Tournaments</h4>';
+        existingTourneys.forEach((t, i) => {
+            container.innerHTML += `
+                <div class="team-item">
+                    <span><strong>${t.name}</strong> (${t.type}) - ${t.teams.length} teams</span>
+                    <div>
+                        <button style="width: auto; padding: 4px 10px; font-size: 0.85rem;" onclick="generateFixtures(${i})">Generate Fixtures</button>
+                        <button class="btn-delete" onclick="deleteTournament(${i})">X</button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function deleteTournament(index) {
+        let existing = JSON.parse(localStorage.getItem('gaa_tourneys') || '[]');
+        existing.splice(index, 1);
+        localStorage.setItem('gaa_tourneys', JSON.stringify(existing));
+        loadTournaments();
+    }
+
+    function generateFixtures(index) {
+        let existing = JSON.parse(localStorage.getItem('gaa_tourneys') || '[]');
+        let t = existing[index];
+
+        document.getElementById('matchSection').style.display = 'block';
+        const log = document.getElementById('matchLog');
+
+        // Reset scoreboard purely for visual neatness before logging text
+        document.getElementById('sbHomeName').textContent = "Team A";
+        document.getElementById('sbAwayName').textContent = "Team B";
+        document.getElementById('sbHomeScore').innerHTML = `0-00 (0)`;
+        document.getElementById('sbAwayScore').innerHTML = `0-00 (0)`;
+        document.getElementById('matchTime').textContent = `Fixtures`;
+
+        if(window.matchInterval) clearInterval(window.matchInterval);
+
+        log.innerHTML = `=== TOURNAMENT LOADED: ${t.name} ===<br><br>`;
+
+        if (t.type === 'Round Robin') {
+            log.innerHTML += `<strong>${t.type} Fixtures (Everyone plays everyone):</strong><br>`;
+            for (let i = 0; i < t.teams.length; i++) {
+                for (let j = i + 1; j < t.teams.length; j++) {
+                    log.innerHTML += `👉 ${t.teams[i].name} vs ${t.teams[j].name}<br>`;
+                }
+            }
+        } else {
+            log.innerHTML += `<strong>${t.type} - Round 1:</strong><br>`;
+            // Shuffle for random bracket draw
+            let shuffled = [...t.teams].sort(() => 0.5 - Math.random());
+            for (let i = 0; i < shuffled.length; i += 2) {
+                if (i + 1 < shuffled.length) {
+                    log.innerHTML += `⚔️ ${shuffled[i].name} vs ${shuffled[i+1].name}<br>`;
+                } else {
+                    log.innerHTML += `🛡️ ${shuffled[i].name} gets a BYE to the next round.<br>`;
+                }
+            }
+        }
+
+        log.innerHTML += `<br><em>To play these out, use the "Setup Match" dropdowns above!</em><br>`;
+        log.scrollTop = 0;
+    }
+
+    // --- MATCH LOGIC ---
+
+    function startMatch() {
+        const homeIdx = document.getElementById('homeTeamSelect').value;
+        const awayIdx = document.getElementById('awayTeamSelect').value;
+
+        if (homeIdx === "" || awayIdx === "") return alert("Please select both teams.");
+        if (homeIdx === awayIdx) return alert("A team cannot play against itself.");
+
+        document.getElementById('matchSection').style.display = 'block';
+        runSimulation(teams[homeIdx], teams[awayIdx]);
+    }
+
+    function runSimulation(home, away) {
+        const log = document.getElementById('matchLog');
+        log.innerHTML = "=== MATCH STARTED ===<br>The match is officially underway.<br>";
+
+        let homeGoals = 0, homePoints = 0, awayGoals = 0, awayPoints = 0;
+        document.getElementById('sbHomeName').textContent = home.name;
+        document.getElementById('sbAwayName').textContent = away.name;
+
+        let minute = 0;
+        let addedTimeGenerated = Math.floor(Math.random() * 4) + 2;
+        let currentAddedMinute = 0;
+        let status = "NORMAL";
+
+        if(window.matchInterval) clearInterval(window.matchInterval);
+        window.matchInterval = setInterval(() => {
+            if (status === "NORMAL") {
+                minute += 2;
+                if (minute >= 70) {
+                    minute = 70;
+                    status = "ADDED";
+                    log.innerHTML += `<br>📋 <strong>Official indicates +${addedTimeGenerated} minutes of stoppage time.</strong>`;
+                }
+            } else if (status === "ADDED") {
+                currentAddedMinute += 1;
+                if (currentAddedMinute > addedTimeGenerated) {
+                    clearInterval(window.matchInterval);
+                    const homeTotal = (homeGoals * 3) + homePoints;
+                    const awayTotal = (awayGoals * 3) + awayPoints;
+
+                    log.innerHTML += `<br><br>=== FULL TIME ===<br>`;
+                    if (homeTotal === awayTotal) {
+                        log.innerHTML += `<strong>The match ends in a draw. Final score: ${homeGoals}-${homePoints < 10 ? '0'+homePoints : homePoints} (${homeTotal}) to ${awayGoals}-${awayPoints < 10 ? '0'+awayPoints : awayPoints} (${awayTotal})</strong>`;
+                    } else {
+                        const winner = homeTotal > awayTotal ? home.name : away.name;
+                        log.innerHTML += `<strong>Match complete. ${winner} secures the victory. Final score: ${homeGoals}-${homePoints < 10 ? '0'+homePoints : homePoints} (${homeTotal}) to ${awayGoals}-${awayPoints < 10 ? '0'+awayPoints : awayPoints} (${awayTotal}).</strong>`;
+                    }
+                    log.scrollTop = log.scrollHeight;
+                    return;
+                }
+            }
+
+            const activeTimeText = status === "ADDED" ? `70'+${currentAddedMinute}` : `${minute}'`;
+            document.getElementById('matchTime').textContent = `Time: ${activeTimeText}`;
+
+            let totalPossessions = Math.floor(Math.random() * 2) + 2;
+            let commentLogged = false;
+            for (let i = 0; i < totalPossessions; i++) {
+                const totalRating = home.rating + away.rating;
+                const attackChance = Math.random() * totalRating;
+
+                let attacker = (attackChance < home.rating) ? home : away;
+                let defender = (attacker === home) ? away : home;
+                const skillRoll = Math.random() * 100;
+
+                if (skillRoll < (attacker.rating - defender.rating + 68)) {
+                    let goalAttemptThreshold = 0.94 - (attacker.rating * 0.0006);
+                    if (Math.random() > goalAttemptThreshold) {
+                        let saveChance = defender.rating * 0.74;
+                        if (Math.random() * 100 < saveChance) {
+                            if (!commentLogged) { log.innerHTML += `<br>[${activeTimeText}] ⚽ Save! Important stop by the ${defender.name} goalkeeper.`; commentLogged = true; }
+                        } else {
+                            if (attacker === home) homeGoals++; else awayGoals++;
+                            if (!commentLogged) { log.innerHTML += `<br>[${activeTimeText}] 💥 GOAL! ${attacker.name} scores!`; commentLogged = true; }
+                        }
+                    } else {
+                        if (Math.random() * 100 < (attacker.rating * 0.82 + 10)) {
+                            if (attacker === home) homePoints++; else awayPoints++;
+                            if (!commentLogged) { log.innerHTML += `<br>[${activeTimeText}] ⚪ Point! Accurate strike over the bar by ${attacker.name}.`; commentLogged = true; }
+                        } else {
+                            if (!commentLogged) { log.innerHTML += `<br>[${activeTimeText}] ❌ Wide! ${attacker.name} misses the target.`; commentLogged = true; }
+                        }
+                    }
+                }
+            }
+
+            if (!commentLogged) log.innerHTML += `<br>[${activeTimeText}] Contested play in midfield without a clear shot attempt.`;
+
+            const homeTotal = (homeGoals * 3) + homePoints;
+            const awayTotal = (awayGoals * 3) + awayPoints;
+            document.getElementById('sbHomeScore').innerHTML = `${homeGoals}-${homePoints < 10 ? '0' + homePoints : homePoints} <span style="font-size:0.9rem; color:#666;">(${homeTotal})</span>`;
+            document.getElementById('sbAwayScore').innerHTML = `${awayGoals}-${awayPoints < 10 ? '0' + awayPoints : awayPoints} <span style="font-size:0.9rem; color:#666;">(${awayTotal})</span>`;
+
+            log.scrollTop = log.scrollHeight;
+        }, 900);
+    }
+</script>
+
+</body>
+</html>
